@@ -312,13 +312,19 @@ class Utente(object):
     async def didattica_elemento(self, contenuto: int) -> Any:
         if not self.connesso:
             await self.accedi()
+
         response = self._sessione.get(
             Collegamenti.didattica_elemento.format(self._id, contenuto)
         )
-        if response.status_code == 200:
+
+        if response.status_code != 200:
+            sollevaErroreHTTP(response=response)
+
+        tipo = response.headers.get("Content-Type", "")
+        if "application/json" in tipo:
             return response.json()
-        else:
-             sollevaErroreHTTP(response=response)
+
+        return response.content
 
     async def compiti(self) -> list[dict[str, Any]]:
         if not self.connesso:
